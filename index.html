@@ -3,113 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chiri Jackson — Blog, Poetry & Photo Journals</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <title>Chiri Jackson — Writing</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
-    :root {
-      --bg:#f7f5f0; --surface:#ffffff; --text:#18181b; --muted:#71717a;
-      --accent:#9a3412; --border:rgba(24,24,27,0.09);
-      --font:'Playfair Display', Georgia, serif; --sans:'Inter', system-ui, sans-serif;
-      --poetry-align:center; --radius:16px;
-    }
-    * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); line-height:1.7; -webkit-font-smoothing:antialiased; transition:background .25s, color .25s; }
-    h1, h2, h3, .brand, .editorial-font { font-family:var(--font); letter-spacing:-0.015em; }
-    a { color:var(--accent); text-decoration:none; }
-    button, input, textarea, select { font-family:var(--sans); font-size:0.93rem; }
-    .container { max-width:1080px; margin:0 auto; padding:0 20px; }
-    #readProgress { position:fixed; top:0; left:0; height:3px; width:0%; background:var(--accent); z-index:90; transition:width .1s; }
-    header {
-      position:sticky; top:0; z-index:60;
-      background:color-mix(in srgb, var(--surface) 82%, transparent);
-      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-      border-bottom:1px solid var(--border);
-    }
-    .nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:14px 20px; max-width:1080px; margin:0 auto; }
-    .brand { font-size:1.45rem; font-weight:700; color:var(--text); cursor:pointer; }
-    .nav-links { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
-    .btn { background:transparent; border:1px solid var(--border); color:var(--text); padding:7px 14px; border-radius:999px; cursor:pointer; font-weight:500; transition:all .18s; }
-    .btn:hover { border-color:var(--accent); color:var(--accent); }
-    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-    .btn-primary:hover { opacity:0.9; color:#fff; }
-    .btn-danger { color:#b91c1c; border-color:rgba(185,28,28,0.3); }
-    .btn.active { background:var(--text); color:var(--surface); border-color:var(--text); }
-    .hero { padding:56px 20px 42px; text-align:center; border-bottom:1px solid var(--border); margin-bottom:36px; }
-    .hero img { width:92px; height:92px; object-fit:cover; border-radius:50%; margin-bottom:14px; box-shadow:0 8px 24px rgba(0,0,0,0.08); }
-    .eyebrow { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.14em; color:var(--accent); font-weight:600; margin-bottom:8px; }
-    .hero h1 { margin:0 0 10px; font-size:clamp(2.1rem, 4.5vw, 3.2rem); line-height:1.1; }
-    .hero p { margin:0 auto; max-width:560px; color:var(--muted); font-size:1.05rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:24px; margin-bottom:54px; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; display:flex; flex-direction:column; cursor:pointer; transition:transform .22s ease, box-shadow .22s ease; }
-    .card:hover { transform:translateY(-4px); box-shadow:0 16px 36px rgba(0,0,0,0.07); }
-    .card-img-wrap { overflow:hidden; height:210px; background:rgba(0,0,0,0.04); }
-    .card img { width:100%; height:100%; object-fit:cover; transition:transform .4s ease; }
-    .card:hover img { transform:scale(1.03); }
-    .card-body { padding:22px; flex:1; display:flex; flex-direction:column; }
-    .badge { display:inline-block; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.09em; color:var(--accent); font-weight:600; margin-bottom:8px; }
-    .card h3 { margin:0 0 10px; font-size:1.35rem; line-height:1.25; }
-    .card p { margin:0; color:var(--muted); font-size:0.93rem; flex:1; }
-    .card-meta { margin-top:16px; font-size:0.8rem; color:var(--muted); display:flex; justify-content:space-between; }
-    @media (min-width: 760px) {
-      .card.featured { grid-column:1 / -1; flex-direction:row; min-height:320px; }
-      .card.featured .card-img-wrap { width:54%; height:auto; }
-      .card.featured .card-body { width:46%; padding:34px; justify-content:center; }
-      .card.featured h3 { font-size:1.85rem; }
-    }
-    .tag-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
-    .gallery-grid { columns:3 280px; column-gap:18px; margin-bottom:54px; }
-    .gallery-item { break-inside:avoid; margin-bottom:18px; border-radius:14px; overflow:hidden; position:relative; cursor:pointer; background:var(--surface); border:1px solid var(--border); }
-    .gallery-item img { width:100%; display:block; transition:transform .35s ease; }
-    .gallery-item:hover img { transform:scale(1.03); }
-    .gallery-cap { padding:12px 14px; }
-    .gallery-cap strong { display:block; font-size:0.95rem; }
-    .gallery-cap span { font-size:0.8rem; color:var(--muted); }
-    .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:clamp(20px, 4vw, 40px); margin-bottom:36px; }
-    .article-wrap { max-width:740px; margin:0 auto; }
-    .article-cover { width:100%; max-height:480px; object-fit:cover; border-radius:12px; margin:20px 0 26px; }
-    .article-content { font-size:1.08rem; }
-    .article-content figure { margin:28px 0; text-align:center; }
-    .article-content img { max-width:100%; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,0.08); }
-    .article-content figcaption { font-size:0.86rem; color:var(--muted); margin-top:8px; font-style:italic; }
-    .poetry-mode { font-family:var(--font); text-align:var(--poetry-align); font-style:italic; font-size:1.24rem; line-height:2; }
-    .journal-mode figure { margin:34px -10px; }
-    .hidden { display:none !important; }
-    .form-group { margin-bottom:14px; }
-    .form-group label { display:block; font-weight:600; margin-bottom:6px; font-size:0.86rem; }
-    .form-group input[type="text"], .form-group input[type="email"], .form-group textarea, .form-group select {
-      width:100%; padding:10px 13px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text);
-    }
-    .form-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; }
-    .actions-bar { display:flex; gap:10px; flex-wrap:wrap; margin:26px 0; padding:16px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-    .ai-box { background:color-mix(in srgb, var(--accent) 6%, transparent); border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); border-radius:12px; padding:16px; margin:20px 0; }
-    .comment { padding:14px 0; border-bottom:1px solid var(--border); }
-    .comment-head { display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:5px; }
-    .notice { padding:12px 14px; border-radius:10px; margin-bottom:14px; background:color-mix(in srgb, var(--accent) 9%, transparent); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); font-size:0.9rem; }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.72); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; z-index:100; padding:16px; }
-    .modal { background:var(--surface); color:var(--text); padding:26px; border-radius:var(--radius); max-width:420px; width:100%; }
-    .lightbox { max-width:900px; width:100%; text-align:center; color:#fff; }
-    .lightbox img { max-height:74vh; max-width:100%; border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.5); }
-    .lightbox-meta { margin-top:14px; }
-    footer { text-align:center; padding:34px 20px; color:var(--muted); font-size:0.86rem; border-top:1px solid var(--border); }
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+:root{--ink:#24201d;--paper:#f7f1e7;--paper-deep:#eee4d5;--gold:#d6a84f;--muted:#766f67;--line:#d9cdbd;--surface:#fbf7f0;--danger:#a33b32;--font:Inter,system-ui,sans-serif;--poetry-align:center}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.65;transition:background .25s,color .25s}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button,a{cursor:pointer}.container{max-width:1440px;margin:0 auto;padding:0 7vw}header{background:rgba(247,241,231,.96);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}.nav{height:96px;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:1440px;margin:0 auto;padding:0 5.5vw}.brand{font:28px 'DM Serif Display',serif;letter-spacing:-.04em;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px}.brand:before{content:"";width:13px;height:13px;background:var(--gold);border-radius:50%;box-shadow:inset 0 0 0 3px var(--paper)}.nav-links{display:flex;gap:24px;flex-wrap:wrap;align-items:center}.btn{background:none;border:0;border-bottom:1px solid transparent;color:#625b54;padding:5px 0;border-radius:0;cursor:pointer;font-size:13px}.btn:hover{color:#9e762d;border-color:var(--gold)}.btn-primary{background:var(--ink);color:var(--paper);border:0;padding:11px 16px}.btn-primary:hover{background:#3a332d;color:var(--paper)}.btn-danger{color:var(--danger);border-color:rgba(163,59,50,.3)}.btn.active{color:var(--ink);font-weight:600;border-color:var(--gold)}.hero{padding:100px 7vw 90px;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:60px;border-bottom:1px solid var(--line);background:var(--paper);margin:0 auto 72px;max-width:1440px;text-align:left}.hero-img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid var(--gold);grid-column:2;grid-row:1;justify-self:end}.hero h1{grid-column:1;grid-row:1;margin:0 0 12px;font:clamp(68px,9vw,128px)/.91 'DM Serif Display',serif;letter-spacing:-.055em}.hero p{grid-column:1;grid-row:1;margin:150px 0 0;max-width:510px;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-bottom:90px}.card{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,color .2s}.card:hover{transform:translateX(5px)}.card img{width:100%;height:190px;object-fit:cover;margin-bottom:4px}.card-body{padding:22px 0 30px;flex:1;display:flex;flex-direction:column}.badge{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#8c7655;font-weight:600;margin-bottom:10px}.card h3{margin:0 0 12px;font:32px/1.05 'DM Serif Display',serif;letter-spacing:-.03em}.card p{margin:0;color:var(--muted);font-size:15px;line-height:1.6;flex:1}.card-meta{margin-top:28px;font-size:11px;color:#9d9286;display:flex;justify-content:space-between}.panel{background:var(--surface);border:1px solid var(--line);border-radius:0;padding:34px;margin-bottom:32px}.hidden{display:none!important}.form-group{margin-bottom:20px}.form-group label{display:block;font-weight:600;margin-bottom:7px;font-size:12px}.form-group input[type=text],.form-group input[type=email],.form-group textarea,.form-group select{width:100%;padding:13px;border:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--ink);outline:none}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--gold)}.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.article-cover{width:100%;max-height:520px;object-fit:cover;margin:28px 0 35px}.article-content{font-size:18px;line-height:1.85;max-width:700px}.article-content img{max-width:100%;margin:20px 0}.poetry-mode{text-align:var(--poetry-align);font-style:italic;font:24px/1.9 'DM Serif Display',serif;white-space:pre-line}.actions-bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:38px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ai-box{background:#eee4d5;border:1px solid #ceb98c;border-radius:0;padding:22px;margin:30px 0}.comment{padding:18px 0;border-bottom:1px solid var(--line)}.comment-head{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}.modal-backdrop{position:fixed;inset:0;background:rgba(36,32,29,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}.modal{background:var(--paper);color:var(--ink);padding:34px;max-width:440px;width:100%;border:1px solid var(--line)}.notice{padding:13px 15px;margin-bottom:18px;background:#eee4d5;border-left:3px solid var(--gold);font-size:14px}footer{text-align:center;padding:32px 20px 38px;color:#8b8075;font-size:12px;border-top:1px solid var(--line);margin-top:70px}.hero+main:before{content:'A few things I have been thinking about.';display:block;font:30px 'DM Serif Display',serif;margin:-30px 0 38px;color:var(--muted)}#adminView h2,#libraryView h2{font:42px 'DM Serif Display',serif;margin-top:0}.panel hr{border-color:var(--line)!important}
+@media(max-width:760px){.nav{height:78px;padding:0 22px}.nav-links{gap:13px}.brand{font-size:24px}.hero{display:block;padding:75px 22px 70px;margin-bottom:55px}.hero h1{font-size:68px}.hero p{margin:25px 0 0}.hero-img{display:block;margin:0 0 25px}.container{padding:0 22px}.grid{display:block}.card{margin-bottom:22px}.card h3{font-size:30px}.panel{padding:24px 18px}.article-content{font-size:17px}.poetry-mode{font-size:21px}.hero+main:before{font-size:24px}.nav-links .btn{font-size:12px}}
+
   </style>
 </head>
 <body>
-<div id="readProgress"></div>
 
 <header>
   <nav class="nav">
     <div class="brand" onclick="setView('all')">Chiri Jackson</div>
     <div class="nav-links">
       <button class="btn active" data-view="all" onclick="setView('all')">All</button>
-      <button class="btn" data-view="writing" onclick="setView('writing')">Blog</button>
+      <button class="btn" data-view="writing" onclick="setView('writing')">Writings</button>
       <button class="btn" data-view="poetry" onclick="setView('poetry')">Poetry</button>
-      <button class="btn" data-view="journal" onclick="setView('journal')">Photo Journals</button>
-      <button class="btn" data-view="gallery" onclick="setView('gallery')">Gallery</button>
-      <button class="btn hidden" id="navLibrary" data-view="library" onclick="setView('library')">Library</button>
+      <button class="btn hidden" id="navLibrary" data-view="library" onclick="setView('library')">My Library</button>
       <button class="btn hidden" id="navAdmin" data-view="admin" onclick="setView('admin')">Admin Studio</button>
       <button class="btn btn-primary" id="navLogin" onclick="openLoginModal()">Log In</button>
       <button class="btn hidden" id="navLogout" onclick="logout()">Log Out</button>
@@ -118,537 +33,617 @@
 </header>
 
 <section class="hero" id="heroSection">
-  <img id="heroImg" class="hidden" alt="Author" />
-  <div class="eyebrow">Personal Journal & Creative Archive</div>
+  <img id="heroImg" class="hero-img hidden" alt="Author" />
   <h1 id="heroTitle">Chiri Jackson</h1>
-  <p id="heroTagline">Blog, poetry & photo journals.</p>
+  <p id="heroTagline">Writings, essays, and poetry.</p>
 </section>
 
 <main class="container">
+  <div id="setupBanner" class="notice hidden">
+    <strong>Setup needed:</strong> Open <code>index.html</code> and paste your <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>.
+  </div>
+
+  <!-- FEED VIEW -->
   <section id="feedView"><div id="postsGrid" class="grid"></div></section>
 
-  <section id="galleryView" class="hidden">
-    <div class="tag-bar" id="galleryTags"></div>
-    <div class="gallery-grid" id="galleryGrid"></div>
-  </section>
-
+  <!-- SINGLE POST VIEW -->
   <section id="postView" class="panel hidden">
-    <div class="article-wrap">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn" onclick="setView(lastListView)">← Back</button>
-        <div id="postAdminBar" class="hidden"><button class="btn btn-primary" onclick="editCurrentPost()">Edit Piece</button></div>
+    <button class="btn" onclick="setView(lastListView)">← Back</button>
+    <div id="postAdminBar" class="hidden" style="float:right;">
+      <button class="btn btn-primary" onclick="editCurrentPost()">Edit Writing</button>
+    </div>
+    <div style="margin-top: 18px;">
+      <span class="badge" id="singleCategory"></span>
+      <h1 id="singleTitle" style="margin: 6px 0;"></h1>
+      <div style="color: var(--muted); font-size: 0.88rem; margin-bottom: 18px;" id="singleDate"></div>
+      <img id="singleCover" class="article-cover hidden" alt="Cover" />
+      <div id="singleContent" class="article-content"></div>
+    </div>
+
+    <div class="actions-bar">
+      <button class="btn" id="likeBtn" onclick="toggleLike()">♡ Like (<span id="likeCount">0</span>)</button>
+      <button class="btn" id="bookmarkBtn" onclick="toggleBookmark()">☆ Save to Library</button>
+    </div>
+
+    <!-- GEMINI READER COMPANION -->
+    <div class="ai-box">
+      <strong>✦ Ask Gemini About This Piece</strong>
+      <div id="geminiReaderPrompt" style="font-size:0.88rem; color:var(--muted); margin-top:4px;">
+        <a href="#" onclick="openLoginModal(); return false;">Log in with your email</a> to summarize themes or explore the meaning with Gemini.
       </div>
-      <div style="margin-top:22px;">
-        <span class="badge" id="singleCategory"></span>
-        <h1 id="singleTitle" style="margin:6px 0; font-size:clamp(1.8rem,4vw,2.6rem); line-height:1.15;"></h1>
-        <div style="color:var(--muted); font-size:0.86rem;" id="singleMeta"></div>
-        <img id="singleCover" class="article-cover hidden" alt="Cover" />
-        <div id="singleContent" class="article-content"></div>
-      </div>
-      <div class="actions-bar">
-        <button class="btn" id="likeBtn" onclick="toggleLike()">♡ Like (0)</button>
-        <button class="btn" id="bookmarkBtn" onclick="toggleBookmark()">☆ Save to Library</button>
-      </div>
-      <div class="ai-box">
-        <strong>✦ Ask Gemini About This Piece</strong>
-        <div id="geminiReaderPrompt" style="font-size:0.88rem; color:var(--muted); margin-top:4px;">
-          <a href="#" onclick="openLoginModal();return false;">Log in with your email</a> to summarize themes or explore the imagery with Gemini.
+      <div id="geminiReaderBox" class="hidden" style="margin-top:10px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <button class="btn" type="button" onclick="askGeminiReader('Summarize the main themes and message of this piece.')">Summarize Themes</button>
+          <button class="btn" type="button" onclick="askGeminiReader('Explain the imagery, tone, and deeper meaning in this piece.')">Explore Imagery</button>
         </div>
-        <div id="geminiReaderBox" class="hidden" style="margin-top:10px;">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <button class="btn" type="button" onclick="askGeminiReader('Summarize the main themes and message.')">Summarize Themes</button>
-            <button class="btn" type="button" onclick="askGeminiReader('Explain the imagery, tone, and mood.')">Explore Imagery</button>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="text" id="geminiQuestion" placeholder="Ask Gemini anything about this piece..." style="flex:1; min-width:180px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text);" />
-            <button class="btn btn-primary" type="button" onclick="askGeminiReader()">Ask</button>
-          </div>
-          <div id="geminiReaderReply" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="geminiQuestion" placeholder="Ask Gemini anything about this writing or poem..." style="flex:1; min-width:200px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text);" />
+          <button class="btn btn-primary" type="button" onclick="askGeminiReader()">Ask</button>
         </div>
+        <div id="geminiReaderReply" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:0.95rem;"></div>
       </div>
+    </div>
+
+    <!-- COMMENTS -->
+    <div>
       <h3>Comments</h3>
-      <div id="commentLoginPrompt" class="notice"><a href="#" onclick="openLoginModal();return false;">Log in with your email</a> to comment and save reading history.</div>
+      <div id="commentLoginPrompt" class="notice">
+        <a href="#" onclick="openLoginModal(); return false;">Log in with your email</a> to leave a comment, save bookmarks, and track your reading history.
+      </div>
       <form id="commentForm" class="hidden" onsubmit="submitComment(event)">
-        <div class="form-group"><textarea id="commentInput" rows="3" placeholder="Share your thoughts..." required></textarea></div>
+        <div class="form-group">
+          <textarea id="commentInput" rows="3" placeholder="Share your thoughts..." required></textarea>
+        </div>
         <button class="btn btn-primary" type="submit">Post Comment</button>
       </form>
-      <div id="commentsList" style="margin-top:14px;"></div>
+      <div id="commentsList" style="margin-top: 16px;"></div>
     </div>
   </section>
 
+  <!-- READER LIBRARY -->
   <section id="libraryView" class="panel hidden">
     <h2>My Reader Profile & Saved Data</h2>
-    <p style="color:var(--muted);" id="profileEmailLabel"></p>
+    <p style="color: var(--muted);" id="profileEmailLabel"></p>
     <form onsubmit="saveProfile(event)">
       <div class="form-row">
         <div class="form-group"><label>Display Name</label><input type="text" id="profileName" required /></div>
-        <div class="form-group"><label>Short Bio</label><input type="text" id="profileBio" /></div>
+        <div class="form-group"><label>Short Bio</label><input type="text" id="profileBio" placeholder="Reader, poet, thinker..." /></div>
       </div>
       <button class="btn btn-primary" type="submit">Save Profile</button>
     </form>
-    <hr style="margin:24px 0; border:0; border-top:1px solid var(--border);" />
-    <h3>Bookmarked Pieces</h3><div id="bookmarksList"></div>
-    <h3 style="margin-top:24px;">Reading History</h3><div id="historyList"></div>
+    <hr style="margin: 24px 0; border: 0; border-top: 1px solid var(--border);" />
+    <h3>Bookmarked Writings & Poetry</h3>
+    <div id="bookmarksList"></div>
+    <h3 style="margin-top: 24px;">Reading History</h3>
+    <div id="historyList"></div>
   </section>
 
+  <!-- ADMIN STUDIO (Verified muchirijacksonm@gmail.com only) -->
   <section id="adminView" class="hidden">
     <div class="panel">
-      <h2>Write Blog, Poem, or Photo Journal</h2>
+      <h2>Admin Studio — Add or Edit Writing / Poetry</h2>
       <p class="notice">Verified Admin: <strong>muchirijacksonm@gmail.com</strong></p>
+
       <div class="ai-box">
-        <strong>✦ Gemini Writing Assistant</strong>
-        <div class="form-group" style="margin-top:8px;"><input type="text" id="geminiAdminIdea" placeholder="Idea (e.g., Sunday morning market in Nairobi, or a poem about rain)..." /></div>
+        <strong>✦ Gemini Writing & Poetry Assistant</strong>
+        <div class="form-group" style="margin-top:8px;">
+          <input type="text" id="geminiAdminIdea" placeholder="Idea for a poem or essay (e.g. Rain over Nairobi at dusk)..." />
+        </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" type="button" onclick="runGeminiAdmin('draft')">Draft New Piece</button>
           <button class="btn" type="button" onclick="runGeminiAdmin('polish')">Polish Current Text</button>
           <button class="btn" type="button" onclick="runGeminiAdmin('excerpt')">Auto-Write Excerpt</button>
         </div>
-        <div id="geminiAdminStatus" style="margin-top:8px; font-size:0.86rem; color:var(--muted);"></div>
+        <div id="geminiAdminStatus" style="margin-top:8px; font-size:0.88rem; color:var(--muted);"></div>
       </div>
+
       <form onsubmit="savePost(event)">
         <input type="hidden" id="editPostId" />
         <div class="form-row">
-          <div class="form-group"><label>Title</label><input type="text" id="postTitle" required /></div>
-          <div class="form-group"><label>Section</label>
+          <div class="form-group"><label>Title</label><input type="text" id="postTitle" required placeholder="Title of your piece" /></div>
+          <div class="form-group">
+            <label>Section</label>
             <select id="postCategory">
-              <option value="writing">Blog / Writing</option>
+              <option value="writing">Writing (Essay / Story)</option>
               <option value="poetry">Poetry</option>
-              <option value="journal">Photo Journal</option>
             </select>
           </div>
         </div>
-        <div class="form-group"><label>Short Excerpt</label><input type="text" id="postExcerpt" /></div>
+        <div class="form-group"><label>Short Excerpt</label><input type="text" id="postExcerpt" placeholder="Brief preview shown on card..." /></div>
         <div class="form-group">
-          <label>Cover Photo</label>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;"><input type="text" id="postCoverUrl" placeholder="URL or upload →" style="flex:1;" /><input type="file" accept="image/*" onchange="uploadCover(event)" /></div>
-        </div>
-        <div class="form-group">
-          <label>Story / Poem / Journal Body</label>
-          <div style="margin-bottom:8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            <label class="btn" style="display:inline-block;">+ Add Photo with Caption<input type="file" accept="image/*" class="hidden" onchange="insertInline(event)" /></label>
-            <span id="uploadStatus" style="font-size:0.84rem; color:var(--muted);"></span>
+          <label>Cover Picture</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="postCoverUrl" placeholder="Paste image URL or upload →" style="flex:1;" />
+            <input type="file" accept="image/*" onchange="uploadCoverImage(event)" />
           </div>
-          <textarea id="postContent" rows="11" required placeholder="Write here... In Photo Journals, photos added above become framed figures with captions!"></textarea>
         </div>
-        <div class="form-group"><label><input type="checkbox" id="postPublished" checked /> Publish publicly</label></div>
+        <div class="form-group">
+          <label>Content (Markdown & Poetry line breaks)</label>
+          <div style="margin-bottom: 8px;">
+            <label class="btn" style="display:inline-block;">+ Insert Picture into Text<input type="file" accept="image/*" class="hidden" onchange="insertInlineImage(event)" /></label>
+          </div>
+          <textarea id="postContent" rows="12" required placeholder="Write your essay or poem here..."></textarea>
+        </div>
+        <div class="form-group"><label><input type="checkbox" id="postPublished" checked /> Publish publicly (uncheck for draft)</label></div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn btn-primary" type="submit">Save Piece</button>
-          <button class="btn" type="button" onclick="resetPostForm()">Clear / New</button>
-          <button class="btn btn-danger hidden" id="deletePostBtn" type="button" onclick="deleteEditingPost()">Delete</button>
+          <button class="btn" type="button" onclick="resetPostForm()">Clear / New Piece</button>
+          <button class="btn btn-danger hidden" id="deletePostBtn" type="button" onclick="deleteCurrentEditingPost()">Delete Piece</button>
         </div>
       </form>
     </div>
 
     <div class="panel">
-      <h2>Add Photo to Gallery</h2>
-      <form onsubmit="saveGalleryPhoto(event)">
-        <div class="form-group">
-          <label>Choose Photo</label>
-          <div style="display:flex; gap:10px; flex-wrap:wrap;"><input type="text" id="galUrl" placeholder="URL or upload →" required style="flex:1;" /><input type="file" accept="image/*" onchange="uploadGalleryImg(event)" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Photo Title</label><input type="text" id="galTitle" required placeholder="Golden hour..." /></div>
-          <div class="form-group"><label>Location</label><input type="text" id="galLocation" placeholder="Nairobi, Kenya" /></div>
-          <div class="form-group"><label>Album / Tag</label><input type="text" id="galTag" value="Moments" placeholder="Travel, Street, Nature..." /></div>
-        </div>
-        <div class="form-group"><label>Caption / Story behind photo</label><input type="text" id="galCaption" /></div>
-        <button class="btn btn-primary" type="submit">Publish to Gallery</button>
-      </form>
+      <h2>Manage Existing Writings & Drafts</h2>
+      <div id="adminPostsList"></div>
     </div>
 
-    <div class="panel"><h2>Manage Posts & Drafts</h2><div id="adminPostsList"></div></div>
-
     <div class="panel">
-      <h2>Modern Styling & Branding</h2>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-        <button class="btn" type="button" onclick="applyPreset('#f7f5f0','#ffffff','#18181b','#9a3412')">Warm Editorial</button>
-        <button class="btn" type="button" onclick="applyPreset('#ffffff','#f8fafc','#0f172a','#2563eb')">Minimalist White</button>
-        <button class="btn" type="button" onclick="applyPreset('#0f1115','#181b21','#f4f4f5','#e07a5f')">Midnight Ink</button>
-        <button class="btn" type="button" onclick="applyPreset('#eef2ec','#ffffff','#1e2923','#3f6212')">Forest Sage</button>
-      </div>
-      <form onsubmit="saveSettings(event)">
+      <h2>Customize Website Styling & Branding</h2>
+      <form onsubmit="saveSiteSettings(event)">
         <div class="form-row">
-          <div class="form-group"><label>Site Title</label><input type="text" id="setTitle" /></div>
+          <div class="form-group"><label>Website Title</label><input type="text" id="setTitle" /></div>
           <div class="form-group"><label>Tagline</label><input type="text" id="setTagline" /></div>
         </div>
-        <div class="form-group"><label>Footer Bio</label><input type="text" id="setBio" /></div>
-        <div class="form-group"><label>Author Picture</label><div style="display:flex; gap:10px; flex-wrap:wrap;"><input type="text" id="setHeroUrl" style="flex:1;" /><input type="file" accept="image/*" onchange="uploadHero(event)" /></div></div>
-        <div class="form-row">
-          <div class="form-group"><label>Background</label><input type="color" id="setBg" /></div>
-          <div class="form-group"><label>Surface / Cards</label><input type="color" id="setSurface" /></div>
-          <div class="form-group"><label>Text</label><input type="color" id="setText" /></div>
-          <div class="form-group"><label>Accent</label><input type="color" id="setAccent" /></div>
+        <div class="form-group"><label>Footer / Author Bio</label><input type="text" id="setBio" /></div>
+        <div class="form-group">
+          <label>Author / Hero Picture</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="setHeroUrl" placeholder="Image URL or upload →" style="flex:1;" />
+            <input type="file" accept="image/*" onchange="uploadHeroImage(event)" />
+          </div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Headline & Poetry Font</label>
+          <div class="form-group"><label>Background Color</label><input type="color" id="setBg" /></div>
+          <div class="form-group"><label>Card Color</label><input type="color" id="setSurface" /></div>
+          <div class="form-group"><label>Text Color</label><input type="color" id="setText" /></div>
+          <div class="form-group"><label>Accent Color</label><input type="color" id="setAccent" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Font Style</label>
             <select id="setFont">
-              <option value="'Playfair Display', Georgia, serif">Playfair Display (Editorial)</option>
-              <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond (Poetic)</option>
-              <option value="'Inter', system-ui, sans-serif">Inter (Clean Modern)</option>
-              <option value="'Courier New', monospace">Typewriter Mono</option>
+              <option value="Georgia, serif">Literary Serif (Georgia)</option>
+              <option value="'Palatino Linotype', 'Book Antiqua', serif">Classic Editorial (Palatino)</option>
+              <option value="system-ui, -apple-system, sans-serif">Clean Modern (Sans-serif)</option>
+              <option value="'Courier New', monospace">Typewriter (Monospace)</option>
             </select>
           </div>
-          <div class="form-group"><label>Poetry Alignment</label><select id="setPoetryAlign"><option value="center">Centered</option><option value="left">Left-Aligned</option></select></div>
+          <div class="form-group">
+            <label>Poetry Alignment</label>
+            <select id="setPoetryAlign">
+              <option value="center">Centered Verse</option>
+              <option value="left">Left-Aligned Verse</option>
+            </select>
+          </div>
         </div>
-        <button class="btn btn-primary" type="submit">Save Styling</button>
+        <button class="btn btn-primary" type="submit">Save Styling Changes</button>
       </form>
     </div>
   </section>
 </main>
-<footer><div id="footerBio"></div><div style="margin-top:6px;">© <span id="year"></span> Chiri Jackson</div></footer>
 
+<footer>
+  <div id="footerBio"></div>
+  <div style="margin-top:6px;">© <span id="year"></span> Chiri Jackson</div>
+</footer>
+
+<!-- LOGIN MODAL -->
 <div id="loginModal" class="modal-backdrop hidden">
   <div class="modal">
-    <h3 style="margin-top:0;">Sign In via Email Code</h3>
-    <p style="font-size:0.9rem; color:var(--muted);">Verify your email to comment or save reads. Admin Studio unlocks only for <strong>muchirijacksonm@gmail.com</strong>.</p>
-    <div id="stepEmail">
-      <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" /></div>
+    <h3 style="margin-top:0;">Sign In via Email Verification</h3>
+    <p style="font-size:0.9rem; color:var(--muted);">
+      Enter your email to receive a verification link. Admin tools unlock only after verifying <strong>muchirijacksonm@gmail.com</strong>.
+    </p>
+    <form onsubmit="sendLoginEmail(event)">
+      <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" required placeholder="you@example.com" /></div>
+      <div id="loginFeedback" class="notice hidden"></div>
       <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn" onclick="closeLoginModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="requestCode()">Send Code</button>
+        <button type="button" class="btn" onclick="closeLoginModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="sendLinkBtn">Send Verification Link</button>
       </div>
-    </div>
-    <div id="stepCode" class="hidden">
-      <p class="notice" id="codeSentMsg"></p>
-      <div class="form-group"><label>6-Digit Code</label><input type="text" id="loginCode" placeholder="123456" /></div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn" onclick="closeLoginModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="verifyCode()">Verify & Sign In</button>
-      </div>
-    </div>
-    <div id="loginErr" class="notice hidden" style="margin-top:10px; color:#b91c1c;"></div>
-  </div>
-</div>
-
-<div id="lightboxModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLightbox()">
-  <div class="lightbox">
-    <img id="lbImg" alt="" />
-    <div class="lightbox-meta">
-      <h3 id="lbTitle" style="margin:0 0 4px;"></h3>
-      <div id="lbSub" style="font-size:0.86rem; opacity:0.8;"></div>
-      <p id="lbCap" style="margin:8px auto 14px; max-width:600px; font-size:0.94rem;"></p>
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <button class="btn" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="stepLightbox(-1)">← Prev</button>
-        <button class="btn" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="stepLightbox(1)">Next →</button>
-        <button class="btn hidden" id="lbDelBtn" style="color:#fca5a5; border-color:#fca5a5;" onclick="deleteLightboxPhoto()">Delete Photo</button>
-        <button class="btn" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="closeLightbox()">Close</button>
-      </div>
-    </div>
+    </form>
   </div>
 </div>
 
 <script>
-  const API_URL = "https://chirijackson-api.muchirijacksonm.workers.dev";
+  // ====== REPLACE WITH YOUR SUPABASE PROJECT URL & ANON KEY ======
+  const SUPABASE_URL = "YOUR_SUPABASE_URL";
+  const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
   const ADMIN_EMAIL = "muchirijacksonm@gmail.com";
+  // ================================================================
 
   document.getElementById("year").textContent = new Date().getFullYear();
   marked.setOptions({ breaks: true, gfm: true });
 
-  let token = localStorage.getItem("cj_token") || "";
-  let currentUser = JSON.parse(localStorage.getItem("cj_user") || "null");
-  let currentView = "all", lastListView = "all", allPosts = [], allGallery = [], activePost = null, activeTag = "All", lbIndex = 0;
+  let sb = null, currentUser = null, currentView = "all", lastListView = "all", allPosts = [], activePost = null;
 
-  const isAdmin = () => currentUser && currentUser.email?.toLowerCase() === ADMIN_EMAIL;
-  const esc = (s) => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const labelFor = (c) => c === "poetry" ? "Poetry" : c === "journal" ? "Photo Journal" : "Blog";
-  const readTime = (txt) => `${Math.max(1, Math.ceil((txt || "").split(/\s+/).length / 200))} min read`;
-
-  window.addEventListener("scroll", () => {
-    if (currentView !== "post") { readProgress.style.width = "0%"; return; }
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    readProgress.style.width = h > 0 ? `${Math.min(100, (window.scrollY / h) * 100)}%` : "0%";
-  });
-
-  async function api(path, opts = {}) {
-    const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(API_URL + path, { ...opts, headers });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Request failed");
-    return data;
+  function isAdmin() {
+    return currentUser && currentUser.email?.toLowerCase() === ADMIN_EMAIL && Boolean(currentUser.email_confirmed_at || currentUser.confirmed_at);
+  }
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   }
 
   async function init() {
-    updateAuthUI();
-    try { await Promise.all([loadSettings(), loadPosts(), loadGallery()]); }
-    catch (err) { console.error(err); }
+    if (SUPABASE_URL.includes("YOUR_SUPABASE_URL")) {
+      document.getElementById("setupBanner").classList.remove("hidden");
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: { session } } = await sb.auth.getSession();
+    await handleAuthChange(session?.user || null);
+    sb.auth.onAuthStateChange(async (_e, s) => { await handleAuthChange(s?.user || null); });
+    await loadSiteSettings();
+    await loadPosts();
   }
 
-  function updateAuthUI() {
-    navLogin.classList.toggle("hidden", !!currentUser);
-    navLogout.classList.toggle("hidden", !currentUser);
-    navLibrary.classList.toggle("hidden", !currentUser);
-    navAdmin.classList.toggle("hidden", !isAdmin());
+  async function handleAuthChange(user) {
+    currentUser = user;
+    const admin = isAdmin();
+    document.getElementById("navLogin").classList.toggle("hidden", !!user);
+    document.getElementById("navLogout").classList.toggle("hidden", !user);
+    document.getElementById("navLibrary").classList.toggle("hidden", !user);
+    document.getElementById("navAdmin").classList.toggle("hidden", !admin);
+    if (user) {
+      await ensureProfile(user);
+      if (currentView === "library") await loadLibrary();
+    } else if (currentView === "admin" || currentView === "library") {
+      setView("all");
+    }
+    if (activePost) renderSinglePost(activePost);
   }
 
-  async function loadSettings() {
-    const d = await api("/api/settings");
-    const r = document.documentElement.style;
-    r.setProperty("--bg", d.bg_color); r.setProperty("--surface", d.surface_color);
-    r.setProperty("--text", d.text_color); r.setProperty("--accent", d.accent_color);
-    r.setProperty("--font", d.font_family); r.setProperty("--poetry-align", d.poetry_align);
-    document.querySelector(".brand").textContent = d.site_title;
-    document.title = d.site_title + " — Blog, Poetry & Photo Journals";
-    heroTitle.textContent = d.site_title; heroTagline.textContent = d.tagline; footerBio.textContent = d.author_bio;
-    if (d.hero_image_url) { heroImg.src = d.hero_image_url; heroImg.classList.remove("hidden"); } else heroImg.classList.add("hidden");
-    setTitle.value = d.site_title; setTagline.value = d.tagline; setBio.value = d.author_bio;
-    setHeroUrl.value = d.hero_image_url || ""; setBg.value = d.bg_color; setSurface.value = d.surface_color;
-    setText.value = d.text_color; setAccent.value = d.accent_color; setFont.value = d.font_family; setPoetryAlign.value = d.poetry_align;
+  async function ensureProfile(user) {
+    const { data } = await sb.from("profiles").select("id").eq("id", user.id).maybeSingle();
+    if (!data) await sb.from("profiles").insert({ id: user.id, email: user.email, display_name: user.email.split("@")[0] });
   }
 
-  function applyPreset(bg, surf, txt, acc) { setBg.value=bg; setSurface.value=surf; setText.value=txt; setAccent.value=acc; }
-
-  async function saveSettings(e) {
-    e.preventDefault();
-    try {
-      await api("/api/settings", { method:"PUT", body:JSON.stringify({
-        site_title:setTitle.value, tagline:setTagline.value, author_bio:setBio.value,
-        hero_image_url:setHeroUrl.value, bg_color:setBg.value, surface_color:setSurface.value,
-        text_color:setText.value, accent_color:setAccent.value, font_family:setFont.value, poetry_align:setPoetryAlign.value
-      })});
-      await loadSettings(); alert("Styling updated!");
-    } catch (err) { alert(err.message); }
-  }
-
-  async function loadPosts() { allPosts = await api("/api/posts"); renderGrid(); if (isAdmin()) renderAdminList(); }
-  async function loadGallery() { allGallery = await api("/api/gallery"); renderGallery(); }
-
-  function setView(v) {
-    currentView = v;
-    if (["all","writing","poetry","journal","gallery"].includes(v)) lastListView = v;
-    document.querySelectorAll(".nav-links .btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-    heroSection.classList.toggle("hidden", ["post","admin","library"].includes(v));
-    feedView.classList.toggle("hidden", !["all","writing","poetry","journal"].includes(v));
-    galleryView.classList.toggle("hidden", v !== "gallery");
-    postView.classList.toggle("hidden", v !== "post");
-    libraryView.classList.toggle("hidden", v !== "library");
-    adminView.classList.toggle("hidden", v !== "admin" || !isAdmin());
-    if (["all","writing","poetry","journal"].includes(v)) renderGrid();
-    if (v === "gallery") renderGallery();
-    if (v === "library") loadLibrary();
-    if (v === "admin" && isAdmin()) renderAdminList();
-    window.scrollTo({ top:0, behavior:"smooth" });
-  }
-
-  function renderGrid() {
-    const vis = allPosts.filter(p => p.published && (currentView === "all" || p.category === currentView));
-    postsGrid.innerHTML = vis.length ? vis.map((p, i) => `
-      <article class="card ${currentView === "all" && i === 0 && p.cover_image_url ? "featured" : ""}" onclick="openPost('${p.id}')">
-        ${p.cover_image_url ? `<div class="card-img-wrap"><img src="${esc(p.cover_image_url)}" alt=""></div>` : ""}
-        <div class="card-body">
-          <span class="badge">${labelFor(p.category)}</span>
-          <h3>${esc(p.title)}</h3>
-          <p>${esc(p.excerpt || p.content.slice(0,130) + "...")}</p>
-          <div class="card-meta"><span>${new Date(p.created_at).toLocaleDateString()} · ${readTime(p.content)}</span><span>Read →</span></div>
-        </div>
-      </article>`).join("") : `<p style="color:var(--muted);">No pieces published in this section yet.</p>`;
-  }
-
-  function renderGallery() {
-    const tags = ["All", ...new Set(allGallery.map(g => g.tag || "Moments"))];
-    galleryTags.innerHTML = tags.map(t => `<button class="btn ${activeTag===t?"active":""}" data-tag="${esc(t)}" onclick="activeTag=this.dataset.tag;renderGallery()">${esc(t)}</button>`).join("");
-    const items = activeTag === "All" ? allGallery : allGallery.filter(g => (g.tag || "Moments") === activeTag);
-    galleryGrid.innerHTML = items.length ? items.map(g => `
-      <div class="gallery-item" onclick="openLightbox('${g.id}')">
-        <img src="${esc(g.image_url)}" alt="${esc(g.title)}" loading="lazy" />
-        <div class="gallery-cap">
-          <strong>${esc(g.title)}</strong>
-          <span>${esc([g.location, g.tag].filter(Boolean).join(" · "))}</span>
-        </div>
-      </div>`).join("") : `<p style="color:var(--muted);">No photos in the gallery yet.</p>`;
-  }
-
-  function openLightbox(id) {
-    const items = activeTag === "All" ? allGallery : allGallery.filter(g => (g.tag || "Moments") === activeTag);
-    lbIndex = Math.max(0, items.findIndex(x => x.id === id));
-    showLightboxItem(items[lbIndex]);
-    lightboxModal.classList.remove("hidden");
-  }
-  function showLightboxItem(item) {
-    if (!item) return;
-    lbImg.src = item.image_url; lbTitle.textContent = item.title;
-    lbSub.textContent = [item.location, item.tag, new Date(item.created_at).toLocaleDateString()].filter(Boolean).join(" · ");
-    lbCap.textContent = item.caption || "";
-    lbDelBtn.classList.toggle("hidden", !isAdmin());
-    lbDelBtn.dataset.id = item.id;
-  }
-  function stepLightbox(dir) {
-    const items = activeTag === "All" ? allGallery : allGallery.filter(g => (g.tag || "Moments") === activeTag);
-    if (!items.length) return;
-    lbIndex = (lbIndex + dir + items.length) % items.length;
-    showLightboxItem(items[lbIndex]);
-  }
-  function closeLightbox() { lightboxModal.classList.add("hidden"); }
-  async function deleteLightboxPhoto() {
-    if (!confirm("Delete this photo from the gallery?")) return;
-    try { await api(`/api/gallery/${lbDelBtn.dataset.id}`, { method:"DELETE" }); closeLightbox(); await loadGallery(); }
-    catch (err) { alert(err.message); }
-  }
-
-  function renderArticleHtml(raw) {
-    const html = DOMPurify.sanitize(marked.parse(raw || ""));
-    const tmp = document.createElement("div"); tmp.innerHTML = html;
-    tmp.querySelectorAll("img").forEach(img => {
-      if (img.alt) {
-        const fig = document.createElement("figure");
-        const clone = img.cloneNode();
-        const cap = document.createElement("figcaption"); cap.textContent = img.alt;
-        fig.appendChild(clone); fig.appendChild(cap);
-        img.replaceWith(fig);
-      }
+  async function callGemini(payload) {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) throw new Error("Please log in first.");
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/gemini-assistant`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(payload)
     });
-    return tmp.innerHTML;
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gemini request failed.");
+    return data.reply;
   }
-
-  async function openPost(id) {
-    activePost = allPosts.find(p => p.id === id);
-    if (!activePost) return;
-    geminiReaderReply.classList.add("hidden"); geminiQuestion.value = "";
-    setView("post");
-    singleCategory.textContent = labelFor(activePost.category);
-    singleTitle.textContent = activePost.title;
-    singleMeta.textContent = `${new Date(activePost.created_at).toLocaleDateString()} · ${readTime(activePost.content)}`;
-    if (activePost.cover_image_url) { singleCover.src = activePost.cover_image_url; singleCover.classList.remove("hidden"); }
-    else singleCover.classList.add("hidden");
-    singleContent.className = "article-content" + (activePost.category === "poetry" ? " poetry-mode" : activePost.category === "journal" ? " journal-mode" : "");
-    singleContent.innerHTML = renderArticleHtml(activePost.content);
-    postAdminBar.classList.toggle("hidden", !isAdmin());
-    commentLoginPrompt.classList.toggle("hidden", !!currentUser);
-    commentForm.classList.toggle("hidden", !currentUser);
-    geminiReaderPrompt.classList.toggle("hidden", !!currentUser);
-    geminiReaderBox.classList.toggle("hidden", !currentUser);
-    await refreshPostMeta();
-  }
-
-  async function refreshPostMeta() {
-    const d = await api(`/api/posts/${activePost.id}`);
-    likeBtn.textContent = `${d.liked ? "♥ Liked" : "♡ Like"} (${d.likeCount})`;
-    bookmarkBtn.textContent = d.bookmarked ? "★ Saved in Library" : "☆ Save to Library";
-    commentsList.innerHTML = d.comments.length ? d.comments.map(c => {
-      const canDel = currentUser && (currentUser.id === c.user_id || isAdmin());
-      return `<div class="comment"><div class="comment-head"><strong>${esc(c.author_name)}</strong><span>${new Date(c.created_at).toLocaleString()} ${canDel ? `<a href="#" onclick="delComment('${c.id}');return false;" style="color:#b91c1c;margin-left:8px;">Delete</a>` : ""}</span></div><div>${esc(c.content)}</div></div>`;
-    }).join("") : `<p style="color:var(--muted);">No comments yet.</p>`;
-  }
-
-  async function toggleLike() { if (!currentUser) return openLoginModal(); await api("/api/likes/toggle", { method:"POST", body:JSON.stringify({ post_id:activePost.id }) }); refreshPostMeta(); }
-  async function toggleBookmark() { if (!currentUser) return openLoginModal(); await api("/api/bookmarks/toggle", { method:"POST", body:JSON.stringify({ post_id:activePost.id }) }); refreshPostMeta(); }
-  async function submitComment(e) { e.preventDefault(); try { await api("/api/comments", { method:"POST", body:JSON.stringify({ post_id:activePost.id, content:commentInput.value.trim() }) }); commentInput.value=""; refreshPostMeta(); } catch (err) { alert(err.message); } }
-  async function delComment(id) { await api(`/api/comments/${id}`, { method:"DELETE" }); refreshPostMeta(); }
 
   async function askGeminiReader(preset) {
-    if (!currentUser) return openLoginModal();
-    const q = preset || geminiQuestion.value.trim(); if (!q) return;
-    geminiReaderReply.classList.remove("hidden"); geminiReaderReply.innerHTML = "<em>Gemini is thinking...</em>";
+    if (!currentUser || !activePost) return openLoginModal();
+    const q = preset || document.getElementById("geminiQuestion").value.trim();
+    if (!q) return;
+    const box = document.getElementById("geminiReaderReply");
+    box.classList.remove("hidden");
+    box.innerHTML = "<em>Gemini is thinking...</em>";
     try {
-      const { reply } = await api("/api/gemini", { method:"POST", body:JSON.stringify({ mode:"reader", title:activePost.title, category:activePost.category, content:activePost.content, question:q }) });
-      geminiReaderReply.innerHTML = DOMPurify.sanitize(marked.parse(reply));
-    } catch (e) { geminiReaderReply.textContent = e.message; }
+      const reply = await callGemini({
+        mode: "reader", title: activePost.title, category: activePost.category, content: activePost.content, question: q
+      });
+      box.innerHTML = DOMPurify.sanitize(marked.parse(reply));
+    } catch (err) {
+      box.textContent = "Error: " + err.message;
+    }
   }
 
   async function runGeminiAdmin(task) {
-    geminiAdminStatus.textContent = "Gemini is working...";
+    if (!isAdmin()) return;
+    const status = document.getElementById("geminiAdminStatus");
+    const title = document.getElementById("postTitle").value.trim();
+    const category = document.getElementById("postCategory").value;
+    const content = document.getElementById("postContent").value;
+    const idea = document.getElementById("geminiAdminIdea").value.trim();
+    status.textContent = "Gemini is working...";
     try {
-      const { reply } = await api("/api/gemini", { method:"POST", body:JSON.stringify({ mode:"admin_assist", task, title:postTitle.value, category:postCategory.value, content:postContent.value, question:geminiAdminIdea.value }) });
-      if (task === "excerpt") postExcerpt.value = reply.trim(); else postContent.value = reply.trim();
-      geminiAdminStatus.textContent = "Done! Edit below before saving.";
-    } catch (e) { geminiAdminStatus.textContent = e.message; }
+      const reply = await callGemini({ mode: "admin_assist", task, title, category, content, question: idea });
+      if (task === "excerpt") document.getElementById("postExcerpt").value = reply.trim();
+      else document.getElementById("postContent").value = reply.trim();
+      status.textContent = "Done! Review and edit below before saving.";
+    } catch (err) {
+      status.textContent = "Error: " + err.message;
+    }
   }
+
+  async function loadSiteSettings() {
+    const { data } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    if (!data) return;
+    const r = document.documentElement.style;
+    r.setProperty("--bg", data.bg_color); r.setProperty("--surface", data.surface_color);
+    r.setProperty("--text", data.text_color); r.setProperty("--accent", data.accent_color);
+    r.setProperty("--font", data.font_family); r.setProperty("--poetry-align", data.poetry_align);
+    document.querySelector(".brand").textContent = data.site_title;
+    document.title = data.site_title + " — Writings & Poetry";
+    document.getElementById("heroTitle").textContent = data.site_title;
+    document.getElementById("heroTagline").textContent = data.tagline;
+    document.getElementById("footerBio").textContent = data.author_bio;
+    const heroImg = document.getElementById("heroImg");
+    if (data.hero_image_url) { heroImg.src = data.hero_image_url; heroImg.classList.remove("hidden"); }
+    else heroImg.classList.add("hidden");
+    document.getElementById("setTitle").value = data.site_title;
+    document.getElementById("setTagline").value = data.tagline;
+    document.getElementById("setBio").value = data.author_bio;
+    document.getElementById("setHeroUrl").value = data.hero_image_url || "";
+    document.getElementById("setBg").value = data.bg_color;
+    document.getElementById("setSurface").value = data.surface_color;
+    document.getElementById("setText").value = data.text_color;
+    document.getElementById("setAccent").value = data.accent_color;
+    document.getElementById("setFont").value = data.font_family;
+    document.getElementById("setPoetryAlign").value = data.poetry_align;
+  }
+
+  async function saveSiteSettings(e) {
+    e.preventDefault();
+    if (!isAdmin()) return alert("Admin access only.");
+    const payload = {
+      site_title: document.getElementById("setTitle").value.trim(),
+      tagline: document.getElementById("setTagline").value.trim(),
+      author_bio: document.getElementById("setBio").value.trim(),
+      hero_image_url: document.getElementById("setHeroUrl").value.trim(),
+      bg_color: document.getElementById("setBg").value,
+      surface_color: document.getElementById("setSurface").value,
+      text_color: document.getElementById("setText").value,
+      accent_color: document.getElementById("setAccent").value,
+      font_family: document.getElementById("setFont").value,
+      poetry_align: document.getElementById("setPoetryAlign").value,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from("site_settings").update(payload).eq("id", 1);
+    if (error) return alert("Error: " + error.message);
+    await loadSiteSettings();
+    alert("Styling updated!");
+  }
+
+  async function loadPosts() {
+    const { data, error } = await sb.from("posts").select("*").order("created_at", { ascending: false });
+    if (error) return console.error(error);
+    allPosts = data || [];
+    renderPostsGrid();
+    if (isAdmin()) renderAdminPostsList();
+  }
+
+  function setView(view) {
+    currentView = view;
+    if (view === "all" || view === "writing" || view === "poetry") lastListView = view;
+    document.querySelectorAll(".nav-links .btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    document.getElementById("heroSection").classList.toggle("hidden", view === "post" || view === "admin" || view === "library");
+    document.getElementById("feedView").classList.toggle("hidden", !(view === "all" || view === "writing" || view === "poetry"));
+    document.getElementById("postView").classList.toggle("hidden", view !== "post");
+    document.getElementById("libraryView").classList.toggle("hidden", view !== "library");
+    document.getElementById("adminView").classList.toggle("hidden", view !== "admin" || !isAdmin());
+    if (view === "all" || view === "writing" || view === "poetry") renderPostsGrid();
+    if (view === "library") loadLibrary();
+    if (view === "admin" && isAdmin()) renderAdminPostsList();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderPostsGrid() {
+    const grid = document.getElementById("postsGrid");
+    const visible = allPosts.filter(p => p.published && (currentView === "all" || p.category === currentView));
+    if (!visible.length) { grid.innerHTML = `<p style="color:var(--muted);">No pieces published in this section yet.</p>`; return; }
+    grid.innerHTML = visible.map(p => `
+      <article class="card" onclick="openPost('${p.id}')">
+        ${p.cover_image_url ? `<img src="${escapeHtml(p.cover_image_url)}" alt="">` : ""}
+        <div class="card-body">
+          <span class="badge">${p.category === "poetry" ? "Poetry" : "Writing"}</span>
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${escapeHtml(p.excerpt || p.content.slice(0, 120) + "...")}</p>
+          <div class="card-meta"><span>${new Date(p.created_at).toLocaleDateString()}</span><span>Read →</span></div>
+        </div>
+      </article>`).join("");
+  }
+
+  async function openPost(id) {
+    const post = allPosts.find(p => p.id === id);
+    if (!post) return;
+    activePost = post;
+    document.getElementById("geminiReaderReply").classList.add("hidden");
+    document.getElementById("geminiQuestion").value = "";
+    setView("post");
+    await renderSinglePost(post);
+    if (currentUser) {
+      await sb.from("reading_history").upsert(
+        { user_id: currentUser.id, post_id: post.id, last_read_at: new Date().toISOString() },
+        { onConflict: "user_id,post_id" }
+      );
+    }
+  }
+
+  async function renderSinglePost(post) {
+    document.getElementById("singleCategory").textContent = post.category === "poetry" ? "Poetry" : "Writing";
+    document.getElementById("singleTitle").textContent = post.title;
+    document.getElementById("singleDate").textContent = new Date(post.created_at).toLocaleDateString();
+    const cover = document.getElementById("singleCover");
+    if (post.cover_image_url) { cover.src = post.cover_image_url; cover.classList.remove("hidden"); }
+    else cover.classList.add("hidden");
+    const contentEl = document.getElementById("singleContent");
+    contentEl.className = "article-content" + (post.category === "poetry" ? " poetry-mode" : "");
+    contentEl.innerHTML = DOMPurify.sanitize(marked.parse(post.content || ""));
+    document.getElementById("postAdminBar").classList.toggle("hidden", !isAdmin());
+    document.getElementById("commentLoginPrompt").classList.toggle("hidden", !!currentUser);
+    document.getElementById("commentForm").classList.toggle("hidden", !currentUser);
+    document.getElementById("geminiReaderPrompt").classList.toggle("hidden", !!currentUser);
+    document.getElementById("geminiReaderBox").classList.toggle("hidden", !currentUser);
+    await refreshPostInteractions(post.id);
+    await loadComments(post.id);
+  }
+
+  async function refreshPostInteractions(postId) {
+    const { count } = await sb.from("post_likes").select("*", { count: "exact", head: true }).eq("post_id", postId);
+    let liked = false, bookmarked = false;
+    if (currentUser) {
+      const { data: l } = await sb.from("post_likes").select("id").eq("post_id", postId).eq("user_id", currentUser.id).maybeSingle();
+      liked = !!l;
+      const { data: b } = await sb.from("bookmarks").select("id").eq("post_id", postId).eq("user_id", currentUser.id).maybeSingle();
+      bookmarked = !!b;
+    }
+    document.getElementById("likeBtn").innerHTML = `${liked ? "♥ Liked" : "♡ Like"} (<span id="likeCount">${count || 0}</span>)`;
+    document.getElementById("bookmarkBtn").textContent = bookmarked ? "★ Saved in Library" : "☆ Save to Library";
+  }
+
+  async function toggleLike() {
+    if (!currentUser) return openLoginModal();
+    const { data: ex } = await sb.from("post_likes").select("id").eq("post_id", activePost.id).eq("user_id", currentUser.id).maybeSingle();
+    if (ex) await sb.from("post_likes").delete().eq("id", ex.id);
+    else await sb.from("post_likes").insert({ post_id: activePost.id, user_id: currentUser.id });
+    await refreshPostInteractions(activePost.id);
+  }
+
+  async function toggleBookmark() {
+    if (!currentUser) return openLoginModal();
+    const { data: ex } = await sb.from("bookmarks").select("id").eq("post_id", activePost.id).eq("user_id", currentUser.id).maybeSingle();
+    if (ex) await sb.from("bookmarks").delete().eq("id", ex.id);
+    else await sb.from("bookmarks").insert({ post_id: activePost.id, user_id: currentUser.id });
+    await refreshPostInteractions(activePost.id);
+  }
+
+  async function loadComments(postId) {
+    const { data } = await sb.from("comments").select("*").eq("post_id", postId).order("created_at", { ascending: false });
+    const list = document.getElementById("commentsList");
+    if (!data?.length) { list.innerHTML = `<p style="color:var(--muted);">No comments yet. Be the first to respond.</p>`; return; }
+    list.innerHTML = data.map(c => {
+      const canDel = currentUser && (currentUser.id === c.user_id || isAdmin());
+      return `<div class="comment"><div class="comment-head"><strong>${escapeHtml(c.author_name)}</strong><span>${new Date(c.created_at).toLocaleString()} ${canDel ? `<a href="#" onclick="deleteComment('${c.id}');return false;" style="color:#b91c1c;margin-left:8px;">Delete</a>` : ""}</span></div><div>${escapeHtml(c.content)}</div></div>`;
+    }).join("");
+  }
+
+  async function submitComment(e) {
+    e.preventDefault();
+    if (!currentUser || !activePost) return;
+    const text = document.getElementById("commentInput").value.trim();
+    if (!text) return;
+    const { data: prof } = await sb.from("profiles").select("display_name").eq("id", currentUser.id).maybeSingle();
+    const { error } = await sb.from("comments").insert({
+      post_id: activePost.id, user_id: currentUser.id, author_name: prof?.display_name || currentUser.email.split("@")[0], content: text
+    });
+    if (error) return alert(error.message);
+    document.getElementById("commentInput").value = "";
+    await loadComments(activePost.id);
+  }
+
+  async function deleteComment(id) { await sb.from("comments").delete().eq("id", id); await loadComments(activePost.id); }
 
   async function loadLibrary() {
-    const d = await api("/api/library");
-    profileEmailLabel.textContent = "Signed in as: " + d.profile.email;
-    profileName.value = d.profile.display_name; profileBio.value = d.profile.bio || "";
-    bookmarksList.innerHTML = d.bookmarks.length ? d.bookmarks.map(b => `<div style="margin:6px 0;"><a href="#" onclick="openPost('${b.id}');return false;">${esc(b.title)}</a> <span class="badge">${labelFor(b.category)}</span></div>`).join("") : `<p style="color:var(--muted);">No bookmarks yet.</p>`;
-    historyList.innerHTML = d.history.length ? d.history.map(h => `<div style="margin:6px 0;"><a href="#" onclick="openPost('${h.id}');return false;">${esc(h.title)}</a> <span style="color:var(--muted);font-size:0.82rem;">(${new Date(h.last_read_at).toLocaleDateString()})</span></div>`).join("") : `<p style="color:var(--muted);">No reading history yet.</p>`;
+    if (!currentUser) return;
+    document.getElementById("profileEmailLabel").textContent = "Signed in as: " + currentUser.email;
+    const { data: prof } = await sb.from("profiles").select("*").eq("id", currentUser.id).maybeSingle();
+    if (prof) { document.getElementById("profileName").value = prof.display_name || ""; document.getElementById("profileBio").value = prof.bio || ""; }
+    const { data: bms } = await sb.from("bookmarks").select("post_id, posts(id, title, category)").eq("user_id", currentUser.id);
+    document.getElementById("bookmarksList").innerHTML = bms?.length
+      ? bms.filter(b => b.posts).map(b => `<div style="margin:6px 0;"><a href="#" onclick="openPost('${b.posts.id}');return false;">${escapeHtml(b.posts.title)}</a> <span class="badge">${b.posts.category}</span></div>`).join("")
+      : `<p style="color:var(--muted);">No saved bookmarks yet.</p>`;
+    const { data: hist } = await sb.from("reading_history").select("last_read_at, posts(id, title)").eq("user_id", currentUser.id).order("last_read_at", { ascending: false }).limit(20);
+    document.getElementById("historyList").innerHTML = hist?.length
+      ? hist.filter(h => h.posts).map(h => `<div style="margin:6px 0;"><a href="#" onclick="openPost('${h.posts.id}');return false;">${escapeHtml(h.posts.title)}</a> <span style="color:var(--muted);font-size:0.82rem;">(${new Date(h.last_read_at).toLocaleDateString()})</span></div>`).join("")
+      : `<p style="color:var(--muted);">No reading history yet.</p>`;
   }
 
-  async function saveProfile(e) { e.preventDefault(); try { await api("/api/profile", { method:"PUT", body:JSON.stringify({ display_name:profileName.value, bio:profileBio.value }) }); alert("Profile saved!"); } catch (err) { alert(err.message); } }
+  async function saveProfile(e) {
+    e.preventDefault();
+    const { error } = await sb.from("profiles").upsert({
+      id: currentUser.id, email: currentUser.email,
+      display_name: document.getElementById("profileName").value.trim(),
+      bio: document.getElementById("profileBio").value.trim(),
+      updated_at: new Date().toISOString()
+    });
+    if (error) return alert(error.message);
+    alert("Profile saved!");
+  }
 
-  function renderAdminList() {
-    adminPostsList.innerHTML = allPosts.length ? allPosts.map(p => `
+  function renderAdminPostsList() {
+    const el = document.getElementById("adminPostsList");
+    if (!allPosts.length) { el.innerHTML = `<p style="color:var(--muted);">No posts yet.</p>`; return; }
+    el.innerHTML = allPosts.map(p => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
-        <div><strong>${esc(p.title)}</strong> <span class="badge" style="margin-left:6px;">${labelFor(p.category)}</span> ${!p.published ? `<span style="color:#b91c1c;font-size:0.8rem;">[Draft]</span>` : ""}</div>
-        <button class="btn" onclick="editPost('${p.id}')">Edit</button>
-      </div>`).join("") : `<p style="color:var(--muted);">No posts yet.</p>`;
+        <div><strong>${escapeHtml(p.title)}</strong> <span class="badge" style="margin-left:8px;">${p.category}</span> ${!p.published ? `<span style="color:#b91c1c;font-size:0.8rem;">[Draft]</span>` : ""}</div>
+        <button class="btn" onclick="loadPostIntoEditor('${p.id}')">Edit</button>
+      </div>`).join("");
   }
-  function editPost(id) {
-    const p = allPosts.find(x => x.id === id); if (!p) return;
-    setView("admin"); editPostId.value = p.id; postTitle.value = p.title; postCategory.value = p.category;
-    postExcerpt.value = p.excerpt || ""; postCoverUrl.value = p.cover_image_url || "";
-    postContent.value = p.content; postPublished.checked = !!p.published; deletePostBtn.classList.remove("hidden");
+
+  function loadPostIntoEditor(id) {
+    const p = allPosts.find(x => x.id === id);
+    if (!p) return;
+    setView("admin");
+    document.getElementById("editPostId").value = p.id;
+    document.getElementById("postTitle").value = p.title;
+    document.getElementById("postCategory").value = p.category;
+    document.getElementById("postExcerpt").value = p.excerpt || "";
+    document.getElementById("postCoverUrl").value = p.cover_image_url || "";
+    document.getElementById("postContent").value = p.content;
+    document.getElementById("postPublished").checked = p.published;
+    document.getElementById("deletePostBtn").classList.remove("hidden");
   }
-  function editCurrentPost() { if (activePost) editPost(activePost.id); }
-  function resetPostForm() { ["editPostId","postTitle","postExcerpt","postCoverUrl","postContent"].forEach(i => document.getElementById(i).value=""); postPublished.checked=true; deletePostBtn.classList.add("hidden"); }
+  function editCurrentPost() { if (activePost) loadPostIntoEditor(activePost.id); }
+  function resetPostForm() {
+    ["editPostId","postTitle","postExcerpt","postCoverUrl","postContent"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("postPublished").checked = true;
+    document.getElementById("deletePostBtn").classList.add("hidden");
+  }
+
   async function savePost(e) {
     e.preventDefault();
-    try {
-      const id = editPostId.value, body = JSON.stringify({ title:postTitle.value, category:postCategory.value, excerpt:postExcerpt.value, cover_image_url:postCoverUrl.value, content:postContent.value, published:postPublished.checked });
-      await api(id ? `/api/posts/${id}` : "/api/posts", { method: id ? "PUT" : "POST", body });
-      resetPostForm(); await loadPosts(); alert("Saved!");
-    } catch (err) { alert(err.message); }
+    if (!isAdmin()) return alert("Admin access only.");
+    const id = document.getElementById("editPostId").value;
+    const payload = {
+      title: document.getElementById("postTitle").value.trim(),
+      category: document.getElementById("postCategory").value,
+      excerpt: document.getElementById("postExcerpt").value.trim(),
+      cover_image_url: document.getElementById("postCoverUrl").value.trim(),
+      content: document.getElementById("postContent").value,
+      published: document.getElementById("postPublished").checked,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = id ? await sb.from("posts").update(payload).eq("id", id) : await sb.from("posts").insert(payload);
+    if (error) return alert("Save failed: " + error.message);
+    resetPostForm(); await loadPosts(); alert("Saved!");
   }
-  async function deleteEditingPost() { if (confirm("Delete permanently?")) { await api(`/api/posts/${editPostId.value}`, { method:"DELETE" }); resetPostForm(); await loadPosts(); } }
 
-  async function saveGalleryPhoto(e) {
+  async function deleteCurrentEditingPost() {
+    const id = document.getElementById("editPostId").value;
+    if (!id || !confirm("Delete this piece permanently?")) return;
+    const { error } = await sb.from("posts").delete().eq("id", id);
+    if (error) return alert(error.message);
+    resetPostForm(); await loadPosts();
+  }
+
+  async function uploadToMediaBucket(file) {
+    if (!isAdmin()) throw new Error("Admin only");
+    const path = `uploads/${Date.now()}-${Math.random().toString(36).slice(2)}.${file.name.split(".").pop()}`;
+    const { error } = await sb.storage.from("media").upload(path, file);
+    if (error) throw error;
+    return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  }
+  async function uploadCoverImage(e) {
+    if (e.target.files[0]) try { document.getElementById("postCoverUrl").value = await uploadToMediaBucket(e.target.files[0]); } catch (err) { alert(err.message); }
+  }
+  async function uploadHeroImage(e) {
+    if (e.target.files[0]) try { document.getElementById("setHeroUrl").value = await uploadToMediaBucket(e.target.files[0]); } catch (err) { alert(err.message); }
+  }
+  async function insertInlineImage(e) {
+    if (e.target.files[0]) try { document.getElementById("postContent").value += `\n\n![Image](${await uploadToMediaBucket(e.target.files[0])})\n`; } catch (err) { alert(err.message); }
+  }
+
+  function openLoginModal() { document.getElementById("loginFeedback").classList.add("hidden"); document.getElementById("loginModal").classList.remove("hidden"); }
+  function closeLoginModal() { document.getElementById("loginModal").classList.add("hidden"); }
+
+  async function sendLoginEmail(e) {
     e.preventDefault();
-    try {
-      await api("/api/gallery", { method:"POST", body:JSON.stringify({ image_url:galUrl.value, title:galTitle.value, location:galLocation.value, tag:galTag.value || "Moments", caption:galCaption.value }) });
-      ["galUrl","galTitle","galLocation","galCaption"].forEach(i => document.getElementById(i).value="");
-      await loadGallery(); alert("Photo added to Gallery!");
-    } catch (err) { alert(err.message); }
+    const email = document.getElementById("loginEmail").value.trim();
+    const fb = document.getElementById("loginFeedback"), btn = document.getElementById("sendLinkBtn");
+    btn.disabled = true; btn.textContent = "Sending...";
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href.split("#")[0].split("?")[0] } });
+    btn.disabled = false; btn.textContent = "Send Verification Link";
+    fb.classList.remove("hidden");
+    fb.innerHTML = error ? "Error: " + escapeHtml(error.message) : `Verification link sent to <strong>${escapeHtml(email)}</strong>. Open your email and click the link to verify and sign in.`;
   }
 
-  function compressAndUpload(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const max = 1200, scale = Math.min(1, max / Math.max(img.width, img.height));
-          const c = document.createElement("canvas"); c.width = img.width * scale; c.height = img.height * scale;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          const dataUrl = c.toDataURL("image/jpeg", 0.82);
-          try { const res = await api("/api/media", { method:"POST", body:JSON.stringify({ mimeType:"image/jpeg", dataBase64:dataUrl.split(",")[1] }) }); resolve(res.url); }
-          catch (err) { reject(err); }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-  async function uploadCover(e) { if (e.target.files[0]) try { postCoverUrl.value = await compressAndUpload(e.target.files[0]); } catch (err) { alert(err.message); } }
-  async function uploadHero(e) { if (e.target.files[0]) try { setHeroUrl.value = await compressAndUpload(e.target.files[0]); } catch (err) { alert(err.message); } }
-  async function uploadGalleryImg(e) { if (e.target.files[0]) try { galUrl.value = await compressAndUpload(e.target.files[0]); } catch (err) { alert(err.message); } }
-  async function insertInline(e) {
-    if (!e.target.files[0]) return;
-    const cap = prompt("Enter a short caption for this photo (optional):", "") || "Photo";
-    uploadStatus.textContent = "Uploading photo...";
-    try { postContent.value += `\n\n![${cap}](${await compressAndUpload(e.target.files[0])})\n\n`; uploadStatus.textContent = "Added!"; }
-    catch (err) { uploadStatus.textContent = err.message; alert(err.message); }
-  }
-
-  function openLoginModal() { stepEmail.classList.remove("hidden"); stepCode.classList.add("hidden"); loginErr.classList.add("hidden"); loginModal.classList.remove("hidden"); }
-  function closeLoginModal() { loginModal.classList.add("hidden"); }
-  async function requestCode() {
-    loginErr.classList.add("hidden");
-    try {
-      await api("/api/auth/request-code", { method:"POST", body:JSON.stringify({ email:loginEmail.value.trim() }) });
-      codeSentMsg.textContent = "We sent a 6-digit code to " + loginEmail.value.trim();
-      stepEmail.classList.add("hidden"); stepCode.classList.remove("hidden");
-    } catch (e) { loginErr.textContent = e.message; loginErr.classList.remove("hidden"); }
-  }
-  async function verifyCode() {
-    loginErr.classList.add("hidden");
-    try {
-      const d = await api("/api/auth/verify-code", { method:"POST", body:JSON.stringify({ email:loginEmail.value.trim(), code:loginCode.value.trim() }) });
-      token = d.token; currentUser = d.user;
-      localStorage.setItem("cj_token", token); localStorage.setItem("cj_user", JSON.stringify(currentUser));
-      closeLoginModal(); updateAuthUI(); await loadPosts();
-      if (activePost) openPost(activePost.id);
-    } catch (e) { loginErr.textContent = e.message; loginErr.classList.remove("hidden"); }
-  }
-  function logout() { token=""; currentUser=null; localStorage.removeItem("cj_token"); localStorage.removeItem("cj_user"); updateAuthUI(); setView("all"); }
-
+  async function logout() { await sb.auth.signOut(); setView("all"); }
   init();
 </script>
 </body>
